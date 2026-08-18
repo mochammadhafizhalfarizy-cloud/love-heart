@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Love Heart ❤️</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            position: absolute;
+            inset: 0;
+        }
+
+        .message {
+            position: absolute;
+            z-index: 10;
+
+            color: white;
+            text-align: center;
+
+            font-size: 28px;
+            font-weight: bold;
+
+            text-shadow:
+                0 0 10px #ff1744,
+                0 0 20px #ff1744,
+                0 0 40px #ff1744;
+
+            animation: heartbeat 1.2s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="heart"></canvas>
+
+    <div class="message">
+        ❤️ I LOVE YOU ❤️
+    </div>
+
+    <script>
+
+        const canvas = document.getElementById("heart");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        const jumlahPartikel = 700;
+
+        // Rumus bentuk hati
+        function heartX(t) {
+            return 16 * Math.pow(Math.sin(t), 3);
+        }
+
+        function heartY(t) {
+            return (
+                13 * Math.cos(t)
+                - 5 * Math.cos(2 * t)
+                - 2 * Math.cos(3 * t)
+                - Math.cos(4 * t)
+            );
+        }
+
+        // Membuat partikel
+        for (let i = 0; i < jumlahPartikel; i++) {
+
+            let t = Math.random() * Math.PI * 2;
+
+            let scale = 10 + Math.random() * 2;
+
+            particles.push({
+                t: t,
+                scale: scale,
+                speed: 0.002 + Math.random() * 0.004,
+                size: 1 + Math.random() * 3,
+                alpha: 0.4 + Math.random() * 0.6
+            });
+        }
+
+        let time = 0;
+
+        function animate() {
+
+            ctx.clearRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            time += 0.03;
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Efek denyut hati
+            const pulse =
+                1 +
+                Math.sin(time * 3) * 0.05;
+
+            particles.forEach(p => {
+
+                let x =
+                    heartX(p.t)
+                    * p.scale
+                    * pulse;
+
+                let y =
+                    -heartY(p.t)
+                    * p.scale
+                    * pulse;
+
+                x += centerX;
+                y += centerY;
+
+                // Efek cahaya
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = "#ff1744";
+
+                ctx.fillStyle =
+                    `rgba(255, 23, 68, ${p.alpha})`;
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    x,
+                    y,
+                    p.size,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+
+                // Gerakan kecil
+                p.t += p.speed;
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Menyesuaikan ukuran layar
+        window.addEventListener("resize", () => {
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+        });
+
+    </script>
+
+</body>
+</html>
